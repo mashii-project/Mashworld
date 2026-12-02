@@ -156,9 +156,14 @@ export function setupVrm(game) {
     select.value = files.some((f) => f.name === selected) ? selected : '';
   };
 
+  const updateVrmMenu = () => {
+    box.style.display = (game.mode === 'menu' && files.length) ? 'flex' : 'none';
+  };
+
   fetch('/api/characters').then((r) => r.json()).then((d) => {
     files = (d && d.files) || [];
-    if (files.length) { box.style.display = 'flex'; fill(); }
+    fill();
+    updateVrmMenu();
   }).catch(() => {});
 
   select.addEventListener('change', () => {
@@ -209,6 +214,7 @@ export function setupVrm(game) {
   game.frame = () => {
     const now = performance.now();
     acc += now - last; last = now;
+    updateVrmMenu();
     if (acc > 400) {
       acc = 0;
       if (game.mode === 'play') {
