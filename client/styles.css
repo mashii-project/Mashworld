@@ -126,3 +126,13 @@ body.touch #prompt{bottom:30%}
     font-size: 12px;
   }
 }
+
+/* Pastikan tombol Zoom tidak tertutup elemen HUD lain. */
+#tbtns .t-zoom {
+  z-index: 15;
+}
+
+/* Turunkan sedikit tombol Zoom agar tidak bertabrakan dengan FPS/Room info. */
+body.touch #tbtns .t-zoom {
+  top: 56px;
+}
