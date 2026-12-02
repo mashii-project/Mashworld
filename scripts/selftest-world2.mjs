@@ -1,7 +1,7 @@
 import { PLAYER, WORLD } from '../shared/constants.js';
 import { ROADS } from '../shared/map.js';
 import { resolveCircle, createPlayerState, stepPlayer } from '../shared/sim.js';
-import { LAKE, lakeQ, canFish, SHOPS, VILLAGE, SHORE_BLOCKS, FISH, FOREST, rollFish, HIGHWAYS, BEACH } from '../shared/world2.js';
+import { LAKE, lakeQ, lakeDepthAt, canFish, SHOPS, VILLAGE, SHORE_BLOCKS, FISH, FOREST, rollFish, HIGHWAYS, BEACH } from '../shared/world2.js';
 import { RoomManager } from '../server/rooms.js';
 import { ServerPlayer } from '../server/players.js';
 import { doAction } from '../server/game-state.js';
@@ -28,7 +28,8 @@ ok(LAKE.x + LAKE.rx < WORLD.bound && LAKE.x - LAKE.rx > 150, 'danau di dalam bat
 const pl = createPlayerState(LAKE.x - LAKE.rx - 8, LAKE.z, 0);
 ok(free(pl.x, pl.z), 'titik di tepi danau bebas collision');
 walk(pl, 1, 0, 6);
-ok(lakeQ(pl.x, pl.z) > 1, 'pemain tidak bisa berjalan ke tengah air (x=' + pl.x.toFixed(1) + ')');
+ok(lakeQ(pl.x, pl.z) < 1, 'pemain bisa masuk danau (x=' + pl.x.toFixed(1) + ')');
+ok(lakeDepthAt(pl.x, pl.z) > 0, 'danau memiliki kedalaman');
 ok(SHORE_BLOCKS.length > 40, 'cincin tepi danau terpasang');
 ok(canFish(LAKE.x - LAKE.rx - 3, LAKE.z) && !canFish(LAKE.x, LAKE.z) && !canFish(0, 0), 'zona memancing hanya di tepi danau');
 
