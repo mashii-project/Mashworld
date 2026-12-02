@@ -1,15 +1,15 @@
 import { Game } from './game.js';
-import { addSound } from './sound.js';
-import { setupPhase7 } from './phase7.js';
-import { setupEconomy } from './economy.js';
-import { setupMissions } from './mission.js';
-import { setupSeats } from './seats.js';
-import { setupHeli } from './heli.js';
-import { setupVehicleControls } from './vehicle-controls.js';
+// import { addSound } from './sound.js';
+// import { setupPhase7 } from './phase7.js';
+// import { setupEconomy } from './economy.js';
+// import { setupMissions } from './mission.js';
+// import { setupSeats } from './seats.js';
+// import { setupHeli } from './heli.js';
+// import { setupVehicleControls } from './vehicle-controls.js';
 import { installAnimeGuard } from './anime.js';
-import { setupVrm } from './vrm.js';
-import { setupWorld2 } from './world2.js';
-import { setupForest } from './forest.js';
+// import { setupVrm } from './vrm.js';
+// import { setupWorld2 } from './world2.js';
+// import { setupForest } from './forest.js';
 
 const NAME = 'Mash World';
 const showError = (e) => {
@@ -44,14 +44,14 @@ if (game) {
   try { installAnimeGuard(game.renderer); } catch (e) { showError(e); }
   try { setupVrm(game); } catch (e) { showError(e); }
   let sound = null;
-  try { sound = addSound(game); } catch (e) { showError(e); }
-  try { setupPhase7(game, sound); } catch (e) { showError(e); }
-  try { setupEconomy(game, sound); } catch (e) { showError(e); }
-  try { setupMissions(game); } catch (e) { showError(e); }
-  try { setupSeats(game); } catch (e) { showError(e); }
-  try { setupHeli(game); } catch (e) { showError(e); }
-  try { setupVehicleControls(game); } catch (e) { showError(e); }
-try { setupWorld2(game); } catch (e) { showError(e); }
-  try { setupForest(game); } catch (e) { showError(e); }
+  // Sound dimatikan sementara
+  // Phase7 dimatikan
+  // Economy dimatikan
+  // Missions dimatikan
+  // Seats dimatikan
+  // Helicopter dimatikan
+  // Vehicle controls dimatikan
+// World2 dimatikan
+  // Forest dimatikan
   game.start();
 }
