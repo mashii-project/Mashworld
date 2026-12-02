@@ -398,13 +398,13 @@ export class Game {
 
     const st = p.state;
     const onPlot = PLOTS.some((plot) => plot && plot.cells.some(
-      (c) => (c.x - st.x) ** 2 + (c.z - st.z) ** 2 <= CELL_RANGE ** 2
+      (c) => (c.x - st.x) ** 2 + (c.z - st.z) ** 2 <= 1.0
     ));
 
     const wt = this.worldTime();
     const nearNpc = NPC_DEFS.some((d) => {
       const n = npcPose(d, wt);
-      return (n.x - st.x) ** 2 + (n.z - st.z) ** 2 <= 9;
+      return (n.x - st.x) ** 2 + (n.z - st.z) ** 2 <= 1.44;
     });
 
     const nearWater = canFish(st.x, st.z) || waterDepthAt(st.x, st.z) > 0.05;
