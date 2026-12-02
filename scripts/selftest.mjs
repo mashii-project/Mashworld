@@ -20,7 +20,7 @@ const files = [];
   }
 })(ROOT);
 const resolveSpec = (file, spec) => {
-  if (spec === 'three' || spec.startsWith('node:') || ['express', 'compression', 'socket.io'].includes(spec)) return 'skip';
+  if (spec === 'three' || spec.startsWith('three/addons/') || spec.startsWith('node:') || ['express', 'compression', 'socket.io'].includes(spec)) return 'skip';
   if (spec.startsWith('/shared/')) return path.join(ROOT, spec);
   if (spec.startsWith('/src/')) return path.join(ROOT, 'client', spec);
   if (spec.startsWith('.')) return path.resolve(path.dirname(file), spec);

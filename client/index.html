@@ -124,6 +124,8 @@
     <button data-act="sit">Duduk</button>
     <button data-act="interact">E</button>
     <button data-act="fish">Pancing</button>
+    <button data-act="seed" id="btn-seed" class="hidden">Benih</button>
+    <button data-act="talk" id="btn-talk" class="hidden">Bicara</button>
     <button data-act="run">Lari</button>
     <button data-act="vehicle">Naik/Turun</button>
     <button data-act="jump" class="t-jump">Lompat</button>
@@ -149,7 +151,7 @@ addEventListener('unhandledrejection', function (e) {
   document.getElementById('err').textContent += String(e.reason && e.reason.stack || e.reason) + '\n';
 });
 </script>
-<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three-addons/"}}</script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { toon } from './toon.js';
 import { DAY_LENGTH, WORLD } from '/shared/constants.js';
 import * as MAP from '/shared/map.js';
+import { addKenneyModels } from './kenney-models.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color();
 const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
@@ -60,6 +61,7 @@ export class World {
     this.buildBuildings();
     this.buildNature();
     this.buildProps();
+addKenneyModels(this.group);
     this.buildSigns();
     this.buildBeacon();
     this.setFog(settings.fog);
