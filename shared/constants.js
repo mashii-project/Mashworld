@@ -35,3 +35,14 @@ export function sanitizeLook(l) {
     bottom: pick(l.bottom, PALETTE.bottom.length)
   };
 }
+
+export const WATER = {
+  surfaceY: -0.35,
+  shallowDepth: 0.6,
+  deepDepth: 1.4,
+  walkFactor: 0.45,
+  runFactor: 0.25,
+  sinkSpeed: -0.55,
+  maxSinkDepth: 2.2
+};
+

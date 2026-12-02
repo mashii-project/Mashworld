@@ -1,5 +1,6 @@
-import { PLAYER, WORLD, ANIM } from './constants.js';
+import { PLAYER, WORLD, ANIM, WATER } from './constants.js';
 import { COLLIDERS } from './map.js';
+import { LAKE, lakeDepthAt, BEACH } from './world2.js';
 
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export function angleDiff(a, b) { return Math.atan2(Math.sin(a - b), Math.cos(a - b)); }
@@ -44,6 +45,27 @@ export function floorAt(x, z, y, cols = COLLIDERS) {
   return f;
 }
 
+export function beachDepthAt(x, z) {
+  if (x >= BEACH.waterX || z < BEACH.minZ || z > BEACH.maxZ) return 0;
+  return Math.min(3.5, (BEACH.waterX - x) * 0.06);
+}
+
+export function waterDepthAt(x, z) {
+  return Math.max(lakeDepthAt(x, z), beachDepthAt(x, z));
+}
+
+function waterMoveFactor(depth) {
+  if (depth <= 0) return 1;
+  if (depth <= WATER.shallowDepth) {
+    return 1 - 0.55 * (depth / WATER.shallowDepth);
+  }
+  if (depth <= WATER.deepDepth) {
+    const t = (depth - WATER.shallowDepth) / (WATER.deepDepth - WATER.shallowDepth);
+    return 0.45 - 0.20 * t;
+  }
+  return 0.16;
+}
+
 export function stepPlayer(s, inp, dt, cols = COLLIDERS) {
   const ix = inp.x || 0, iz = inp.z || 0;
   const len = Math.hypot(ix, iz);
@@ -54,7 +76,15 @@ export function stepPlayer(s, inp, dt, cols = COLLIDERS) {
   const mag = Math.min(len, 1);
   s.moving = mag > 0.1;
   s.run = !!inp.r && s.moving;
-  s.speed = s.moving ? (s.run ? PLAYER.run : PLAYER.walk) * mag : 0;
+
+  const depth = waterDepthAt(s.x, s.z);
+  const bed = -depth;
+  const inWater = depth > 0.02;
+  const swim = depth > WATER.deepDepth;
+  const waterFactor = waterMoveFactor(depth);
+
+  s.speed = s.moving ? (s.run ? PLAYER.run : PLAYER.walk) * mag * waterFactor : 0;
+
   const p = { x: s.x, z: s.z };
   if (s.moving) {
     const dx = ix / len, dz = iz / len;
@@ -65,16 +95,32 @@ export function stepPlayer(s, inp, dt, cols = COLLIDERS) {
   resolveCircle(p, PLAYER.radius, s.y, cols);
   s.x = clamp(p.x, -WORLD.bound, WORLD.bound);
   s.z = clamp(p.z, -WORLD.bound, WORLD.bound);
-  const floor = floorAt(s.x, s.z, s.y, cols);
+
+  const floor = inWater ? bed : floorAt(s.x, s.z, s.y, cols);
+
   if (s.grounded) {
     if (s.y > floor + 0.02) s.grounded = false;
-    else { s.y = floor; if (inp.j) { s.vy = PLAYER.jump; s.grounded = false; } }
+    else {
+      s.y = floor;
+      if (inp.j) {
+        s.vy = inWater ? PLAYER.jump * (swim ? 0.25 : 0.55) : PLAYER.jump;
+        s.grounded = false;
+      }
+    }
   }
+
   if (!s.grounded) {
-    s.vy -= PLAYER.gravity * dt;
+    const gravity = inWater ? PLAYER.gravity * 0.22 : PLAYER.gravity;
+    s.vy -= gravity * dt;
+    if (inWater && s.vy < WATER.sinkSpeed) s.vy = WATER.sinkSpeed;
     s.y += s.vy * dt;
-    const f2 = floorAt(s.x, s.z, s.y, cols);
-    if (s.vy <= 0 && s.y <= f2) { s.y = f2; s.vy = 0; s.grounded = true; }
+
+    const f2 = inWater ? bed : floorAt(s.x, s.z, s.y, cols);
+    if (s.vy <= 0 && s.y <= f2) {
+      s.y = f2;
+      s.vy = 0;
+      s.grounded = true;
+    }
   }
 }
 

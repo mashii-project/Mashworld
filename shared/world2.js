@@ -29,7 +29,7 @@ for (let i = 0; i < 96; i++) {
   const a = (i / 96) * Math.PI * 2;
   const x = LAKE.x + Math.cos(a) * LAKE.rx * 0.98, z = LAKE.z + Math.sin(a) * LAKE.rz * 0.98;
   SHORE_BLOCKS.push({ x, z });
-  COLLIDERS.push({ minX: x - 1.6, maxX: x + 1.6, minZ: z - 1.6, maxZ: z + 1.6, h: 3, walk: false });
+  COLLIDERS.push({ minX: x - 1.6, maxX: x + 1.6, minZ: z - 1.6, maxZ: z + 1.6, h: 0.35, walk: false });
 }
 
 const WALL = 0.4, DOOR = 2.4;
