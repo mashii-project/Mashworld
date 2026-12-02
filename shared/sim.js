@@ -14,7 +14,7 @@ export function cloneState(s) { return { ...s }; }
 export function resolveCircle(p, r, y, cols = COLLIDERS) {
   let hit = false;
   for (const c of cols) {
-    if (y >= c.h - 0.05) continue;
+    if (c.h <= 0 || y >= c.h - 0.05) continue;
     const cx = clamp(p.x, c.minX, c.maxX);
     const cz = clamp(p.z, c.minZ, c.maxZ);
     const dx = p.x - cx, dz = p.z - cz;
