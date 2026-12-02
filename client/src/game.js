@@ -377,8 +377,13 @@ export class Game {
     if (jump) jump.textContent = mode === 'veh' ? 'Rem' : 'Lompat';
     el('speed').classList.toggle('hidden', mode !== 'veh');
     if (announce) {
-      if (mode === 'veh') this.cam.dist = Math.min(CAMERA.max, this.cam.dist + 3);
-      else this.cam.dist = Math.max(CAMERA.min, this.cam.dist - 3);
+      if (mode === 'veh') {
+        this.cam.dist = Math.min(CAMERA.max, this.cam.dist + 3);
+        this.ui.toast('Kendaraan: joystick atas/bawah = gas/mundur, kiri/kanan = setir, tombol bawah = rem. Tekan Naik/Turun untuk keluar.', 3000);
+      } else {
+        this.cam.dist = Math.max(CAMERA.min, this.cam.dist - 3);
+        this.ui.toast('Jalan kaki: joystick untuk bergerak, tombol kanan untuk aksi.', 3000);
+      }
     }
   }
 

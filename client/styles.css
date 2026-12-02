@@ -136,3 +136,9 @@ body.touch #prompt{bottom:30%}
 body.touch #tbtns .t-zoom {
   top: 56px;
 }
+
+/* Pindahkan Chat agar tidak tertutup karakter VRM di kanan atas. */
+body.touch #tbtns .t-chat {
+  top: 56px;
+  z-index: 16;
+}
