@@ -12,6 +12,10 @@ import { Controls } from './controls.js';
 import { UI } from './ui.js';
 import { CharacterPreview } from './preview.js';
 import { Minimap } from './minimap.js';
+import { PLOTS, CELL_RANGE } from '/shared/garden.js';
+import { NPC_DEFS, npcPose } from '/shared/npc.js';
+import { canFish } from '/shared/world2.js';
+import { waterDepthAt } from '/shared/sim.js';
 
 const LS_PROFILE = 'aco.profile.v2';
 const LS_SETTINGS = 'aco.settings.v3';
@@ -379,7 +383,6 @@ export class Game {
     if (announce) {
       if (mode === 'veh') {
         this.cam.dist = Math.min(CAMERA.max, this.cam.dist + 3);
-        this.ui.toast('Kendaraan: joystick atas/bawah = gas/mundur, kiri/kanan = setir, tombol bawah = rem. Tekan Naik/Turun untuk keluar.', 3000);
       } else {
         this.cam.dist = Math.max(CAMERA.min, this.cam.dist - 3);
         this.ui.toast('Jalan kaki: joystick untuk bergerak, tombol kanan untuk aksi.', 3000);
@@ -387,8 +390,32 @@ export class Game {
     }
   }
 
+  updateContextButtons(p) {
+    const seedBtn = el('btn-seed');
+    const talkBtn = el('btn-talk');
+    const fishBtn = document.querySelector('#tbtns [data-act="fish"]');
+    if (!seedBtn || !talkBtn || !fishBtn) return;
+
+    const st = p.state;
+    const onPlot = PLOTS.some((plot) => plot && plot.cells.some(
+      (c) => (c.x - st.x) ** 2 + (c.z - st.z) ** 2 <= CELL_RANGE ** 2
+    ));
+
+    const wt = this.worldTime();
+    const nearNpc = NPC_DEFS.some((d) => {
+      const n = npcPose(d, wt);
+      return (n.x - st.x) ** 2 + (n.z - st.z) ** 2 <= 9;
+    });
+
+    const nearWater = canFish(st.x, st.z) || waterDepthAt(st.x, st.z) > 0.05;
+
+    seedBtn.style.display = onPlot ? '' : 'none';
+    talkBtn.style.display = nearNpc ? '' : 'none';
+    fishBtn.style.display = nearWater ? '' : 'none';
+  }
+
   promptFor(p) {
-    if (p.driving) return 'F — Turun   Space — Rem   R — Kembalikan kendaraan';
+    if (p.driving) return '';
     const v = this.nearestFreeVehicle();
     if (v && p.state.grounded && !p.state.sit) return 'F — Naik ' + VEHICLE[v.type].name;
     return p.promptText();
@@ -449,6 +476,7 @@ export class Game {
     }
     if (a === 'pause') { this.pause(); return; }
     if (this.paused || !this.player) return;
+    if (a === 'seed' || a === 'talk') a = 'interact';
     if (a === 'chat') this.openChat();
     else if (a === 'zoom') this.cycleZoom();
     else if (a === 'minimap') {
@@ -495,6 +523,7 @@ export class Game {
       if (mode !== this.lastMode) { this.applyModeUI(mode, true); this.lastMode = mode; }
 
       const vs = p.render(this.time, dt);
+      this.updateContextButtons(p);
       this.vehicles.forEach((view) => {
         if (vs && view.id === p.pred.vid) view.apply(vs, dt);
         else view.interpolate(now, dt);
