@@ -1,0 +1,22 @@
+{
+  "name": "mash-world",
+  "version": "0.6.1",
+  "private": true,
+  "type": "module",
+  "description": "Mash World",
+  "scripts": {
+    "setup": "bash scripts/install.sh",
+    "start": "node server/index.js",
+    "test": "node scripts/selftest.mjs && node scripts/selftest-net.mjs && node scripts/selftest-phase7.mjs && node scripts/selftest-7b.mjs && node scripts/selftest-7c.mjs && node scripts/selftest-7d.mjs && node scripts/selftest-7e.mjs && node scripts/selftest-heli.mjs && node scripts/selftest-world2.mjs && node scripts/selftest-vrm-pose.mjs"
+  },
+  "dependencies": {
+    "compression": "^1.7.5",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "three": "0.170.0",
+    "@pixiv/three-vrm": "3.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

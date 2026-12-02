@@ -1,0 +1,8 @@
+node_modules/
+data/
+*.db
+*.bak
+*.bak2
+*.bak3
+*.zip
+.env

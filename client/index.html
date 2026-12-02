@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Anime City Online</title>
+<link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+<div id="app"></div>
+<div id="err"></div>
+
+<section id="menu" class="screen">
+  <div class="panel menu-panel">
+    <h1>ANIME CITY <span>ONLINE</span></h1>
+    <p class="sub">Open world 3D bergaya anime — main bareng 2-4 pemain</p>
+    <button id="m-play" class="btn primary big" type="button">Main</button>
+    <button id="m-char" class="btn ghost big" type="button">Karakter</button>
+    <button id="m-settings" class="btn ghost big" type="button">Pengaturan</button>
+    <button id="m-about" class="btn ghost big" type="button">Tentang</button>
+    <small class="ver">Phase 7 · v0.6.1</small>
+  </div>
+</section>
+
+<section id="s-play" class="screen hidden">
+  <div class="panel">
+    <h2>Main Bersama</h2>
+    <div class="row">
+      <input id="nick" maxlength="16" placeholder="Nickname (2-16 karakter)" autocomplete="off"/>
+    </div>
+    <div id="srv-status" class="status off">Menghubungkan ke server...</div>
+    <div class="row">
+      <button id="btn-quick" class="btn primary" type="button">Main Cepat (MAIN)</button>
+      <button id="btn-create" class="btn ghost" type="button">Buat Room</button>
+    </div>
+    <div class="row">
+      <input id="room-code" maxlength="6" placeholder="Kode room" autocomplete="off"/>
+      <button id="btn-join" class="btn ghost" type="button">Gabung</button>
+    </div>
+    <div id="rooms" class="rooms"></div>
+    <div id="join-msg" class="join-msg"></div>
+    <div class="row"><button class="btn ghost btn-back" type="button">Kembali</button></div>
+  </div>
+</section>
+
+<section id="s-char" class="screen hidden">
+  <div class="panel sel-panel">
+    <h2>Pilih Karakter</h2>
+    <div class="sel-grid">
+      <div class="preview-wrap">
+        <canvas id="preview" width="320" height="420"></canvas>
+        <small>Seret untuk memutar</small>
+      </div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="row">
+      <button id="btn-random" class="btn ghost" type="button">Acak</button>
+      <button class="btn primary btn-back" type="button">Simpan &amp; Kembali</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-settings" class="screen hidden">
+  <div class="panel pause-panel">
+    <h2>Pengaturan</h2>
+    <div class="setting"><span>Sensitivitas kamera</span><input type="range" id="set-sens" min="0.5" max="2" step="0.1"/></div>
+    <div class="setting"><span>Balik sumbu Y kamera</span><input type="checkbox" id="set-invert"/></div>
+    <div class="setting"><span>Kualitas grafis</span>
+      <select id="set-quality"><option value="low">Rendah</option><option value="medium">Sedang</option><option value="high">Tinggi</option></select></div>
+    <div class="setting"><span>Jarak pandang</span><input type="range" id="set-fog" min="120" max="300" step="10"/></div>
+    <div class="setting"><span>Tampilkan mini-map (M)</span><input type="checkbox" id="set-minimap"/></div>
+    <div class="setting"><span>Tampilkan petunjuk tombol</span><input type="checkbox" id="set-help"/></div>
+    <div class="setting"><span>Tampilkan FPS</span><input type="checkbox" id="set-fps"/></div>
+    <button id="btn-fs" class="btn ghost" type="button">Layar Penuh</button>
+    <button class="btn primary btn-back" type="button">Kembali</button>
+  </div>
+</section>
+
+<section id="s-about" class="screen hidden">
+  <div class="panel about-panel">
+    <h2>Tentang</h2>
+    <p>Anime City Online — game open world 3D low-poly bergaya anime di kota Jepang kecil. Dirender di browser (Three.js); Orange Pi hanya menjalankan server (Node.js, Express, Socket.IO).</p>
+    <ul>
+      <li><b>Jalan kaki:</b> WASD, Shift lari, Space lompat, Mouse kamera.</li>
+      <li><b>Kendaraan:</b> F naik/turun, W/S gas-mundur, A/D setir, Space rem, R kembalikan ke garasi.</li>
+      <li><b>Lainnya:</b> E interaksi/beli, G memancing (setelah membeli joran), C duduk, Enter chat, M mini-map, Esc menu. Klik mini-map untuk waypoint, klik dua kali untuk menghapus.</li>
+      <li><b>HP:</b> menabrak keras mengurangi HP. Pulih di zona aman (spawn), mesin minuman, dan toko.</li>
+      <li><b>HP/tablet:</b> joystick kiri, geser layar kanan untuk kamera, tombol di kanan bawah.</li>
+    </ul>
+    <p class="muted">Kendaraan diparkir di depan GARAGE — ikuti tanda G oranye di mini-map atau tiang cahaya oranye.</p>
+    <div class="row"><button class="btn primary btn-back" type="button">Kembali</button></div>
+  </div>
+</section>
+
+<div id="hud" class="hidden">
+  <canvas id="minimap" width="168" height="168"></canvas>
+  <div id="pcard">
+    <div id="pname">Player</div>
+    <div class="hpbar"><div id="hp-fill"></div></div>
+    <div id="hp-text">HP 100/100</div>
+  </div>
+  <div id="fps" class="hidden"></div>
+  <div id="roominfo"></div>
+  <div id="speed" class="hidden"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+  <div id="chat">
+    <div id="chat-log"></div>
+    <input id="chat-input" class="hidden" maxlength="120" placeholder="Ketik pesan lalu Enter" autocomplete="off"/>
+  </div>
+  <div id="help">
+    <b>WASD</b> gerak/setir &nbsp; <b>Shift</b> lari &nbsp; <b>Space</b> lompat/rem &nbsp; <b>Mouse</b> kamera &nbsp; <b>Scroll</b> zoom<br/>
+    <b>F</b> naik/turun kendaraan &nbsp; <b>E</b> interaksi &nbsp; <b>G</b> memancing &nbsp; <b>C</b> duduk &nbsp; <b>M</b> peta (klik untuk waypoint) &nbsp; <b>Enter</b> chat &nbsp; <b>Esc</b> menu
+  </div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="touch-look"></div>
+  <div id="joy"><div id="joy-knob"></div></div>
+  <div id="tbtns">
+    <button data-act="escape" class="t-menu">Menu</button>
+    <button data-act="chat" class="t-chat">Chat</button>
+    <button data-act="zoom" class="t-zoom">Zoom</button>
+    <button data-act="sit">Duduk</button>
+    <button data-act="interact">E</button>
+    <button data-act="fish">Pancing</button>
+    <button data-act="run">Lari</button>
+    <button data-act="vehicle">Naik/Turun</button>
+    <button data-act="jump" class="t-jump">Lompat</button>
+  </div>
+</div>
+<div id="rotate-hint">Putar layar ke mode landscape untuk bermain</div>
+
+<section id="pause" class="screen hidden">
+  <div class="panel pause-panel">
+    <h2>Jeda</h2>
+    <button id="btn-resume" class="btn primary" type="button">Lanjutkan</button>
+    <button id="btn-pause-settings" class="btn ghost" type="button">Pengaturan</button>
+    <button id="btn-leave" class="btn ghost" type="button">Keluar Room</button>
+  </div>
+</section>
+
+<script>
+addEventListener('error', function (e) {
+  var t = e.target && (e.target.src || e.target.href);
+  document.getElementById('err').textContent += (t ? 'Gagal memuat: ' + t : e.message) + '\n';
+}, true);
+addEventListener('unhandledrejection', function (e) {
+  document.getElementById('err').textContent += String(e.reason && e.reason.stack || e.reason) + '\n';
+});
+</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

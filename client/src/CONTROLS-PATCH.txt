@@ -1,0 +1,6 @@
+// Patch Controls: tambahkan isPunch dan input pukul.
+// 1) Di constructor: this.punchHeld=false; this.touchPunch=false;
+// 2) canvas mousedown: if (e.button===0) this.punchHeld=true;
+// 3) mouseup: this.punchHeld=false;
+// 4) isPunch() { return this.punchHeld || this.touchPunch; }
+// 5) tombol HP: <button data-act="punch">Pukul</button>; pointerdown set touchPunch=true; pointerup false.
