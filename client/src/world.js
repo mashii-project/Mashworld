@@ -320,8 +320,16 @@ export class World {
       this.gtaGroup.add(base);
       this.gtaGroup.visible = true;
       const loader = new GLTFLoader();
-      loader.load('/client/assets/models/gta-sa/map.glb', (gltf) => {
+      loader.load('/assets/models/gta-sa/map.glb', (gltf) => {
         this.gtaGroup.add(gltf.scene);
+        const box = new THREE.Box3().setFromObject(gltf.scene);
+        const ctr = box.getCenter(new THREE.Vector3());
+        gltf.scene.position.x -= ctr.x;
+        gltf.scene.position.z -= ctr.z;
+        gltf.scene.updateMatrixWorld(true);
+        const ray = new THREE.Raycaster(new THREE.Vector3(MAP.SPAWN.x, 5000, MAP.SPAWN.z), new THREE.Vector3(0, -1, 0), 0, 10000);
+        const hit = ray.intersectObject(gltf.scene, true)[0];
+        gltf.scene.position.y -= hit ? hit.point.y : box.min.y;
       });
       const kenney = new THREE.Group();
       kenney.position.set(40, 0, 0);
@@ -340,7 +348,7 @@ export class World {
     }
     const label = `Kamera  X: ${camPos.x.toFixed(0)}  Z: ${camPos.z.toFixed(0)}`;
     if (coords.textContent !== label) coords.textContent = label;
-    const t = (time / DAY_LENGTH + 0.22) % 1;
+    const t = 0.25;
     const a = t * Math.PI * 2, e = Math.sin(a);
     const d = smooth(-0.08, 0.25, e);
     const sunset = Math.max(0, 1 - Math.abs(e) / 0.28) * 0.85;

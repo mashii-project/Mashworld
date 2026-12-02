@@ -22,7 +22,7 @@ const LS_SETTINGS = 'aco.settings.v3';
 const LS_UUID = 'aco.uuid';
 const DEFAULT_SETTINGS = { sens: 1, invertY: false, quality: 'medium', fog: 1400, fps: false, minimap: true, help: true };
 const RATIO = { low: 0.75, medium: 1 };
-const ZOOMS = [4.5, 7.5, 11];
+const ZOOMS = [144, 240, 352];
 
 function load(key, fallback) {
   try { return { ...fallback, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch (e) { return { ...fallback }; }
@@ -383,9 +383,9 @@ export class Game {
     el('speed').classList.toggle('hidden', mode !== 'veh');
     if (announce) {
       if (mode === 'veh') {
-        this.cam.dist = Math.min(CAMERA.max, this.cam.dist + 3);
+        this.cam.dist = Math.min(CAMERA.max, this.cam.dist + 96);
       } else {
-        this.cam.dist = Math.max(CAMERA.min, this.cam.dist - 3);
+        this.cam.dist = Math.max(CAMERA.min, this.cam.dist - 96);
         this.ui.toast('Jalan kaki: joystick untuk bergerak, tombol kanan untuk aksi.', 3000);
       }
     }

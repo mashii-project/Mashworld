@@ -27,6 +27,7 @@ export class LocalPlayer {
     this.name = name;
     this.dispose();
     this.char = createCharacter(look);
+    this.char.group.scale.setScalar(32);
     this.tag = createNameTag(name);
     this.char.group.add(this.tag);
     this.scene.add(this.char.group);

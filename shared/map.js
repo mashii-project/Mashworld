@@ -187,3 +187,6 @@ export const HOMES = [];
     HOMES.push({ id: HOMES.length, x: b.x, z: b.z, w: b.w, d: b.d, h: b.h, color: b.color, roof: b.roof, wall: WALL, door: { x: b.x, z: maxZ, w: DOOR } });
   }
 }
+
+// Map lama dimatikan: hapus semua tabrakan lama
+COLLIDERS.length = 0;
