@@ -1,7 +1,7 @@
 export const VERSION = { name: '0.6.0', phase: 6 };
 export const WORLD = { size: 4400, half: 2200, bound: 2185 };
 export const SIM = { dt: 1 / 30, maxSteps: 5 };
-export const PLAYER = { walk: 4.2, run: 8.0, radius: 0.45, jump: 7.0, gravity: 22, turnRate: 14 };
+export const PLAYER = { walk: 134, run: 256, radius: 0.45, jump: 224, gravity: 704, turnRate: 14 };
 export const ANIM = { IDLE: 0, WALK: 1, RUN: 2, JUMP: 3, SIT: 4 };
 export const CAMERA = { dist: 240, min: 96, max: 448, height: 51.2, minPitch: -0.2, maxPitch: 1.15, sens: 0.0022 };
 export const DAY_LENGTH = 240;

@@ -7,7 +7,7 @@ const ease = (u) => u * u * (3 - 2 * u);
 const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const joint = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
 
-const N = 15;
+const N = 15; let JV = 0;
 const PUNCH_DUR = 0.42;
 const EYES = [0x3b82f6, 0x22a06b, 0xd97706, 0xb83280, 0x7c3aed, 0x0ea5e9, 0xdc2626];
 
@@ -27,8 +27,8 @@ function pose(anim, phase, t, v, o, LEG) {
     o[9] = -s * 1.0 * a; o[10] = s * 1.0 * a;
     o[11] = 0.25 + Math.max(0, c) * 1.3 * a; o[12] = 0.25 + Math.max(0, -c) * 1.3 * a;
   } else if (anim === ANIM.JUMP) {
-    o[1] = -0.05; o[3] = -1.6; o[4] = -1.6; o[5] = -0.35; o[6] = 0.35; o[7] = -0.3; o[8] = -0.3;
-    o[9] = -0.5; o[10] = 0.2; o[11] = 0.9; o[12] = 0.5;
+    const jf = (1 - clamp(JV / 7, -1, 1)) / 2; o[1] = -0.05; o[3] = -1.6 + 0.6 * jf; o[4] = -1.6 + 0.6 * jf; o[5] = -0.35 - 0.5 * jf; o[6] = 0.35 + 0.5 * jf; o[7] = -0.3; o[8] = -0.3;
+    o[9] = -0.5 + 0.4 * jf; o[10] = 0.2 - 0.3 * jf; o[11] = 0.9 - 0.5 * jf; o[12] = 0.5 - 0.3 * jf;
   } else if (anim === ANIM.SIT) {
     o[0] = LEG * 0.6; o[1] = -0.04; o[2] = Math.sin(t * 0.8) * 0.04;
     o[3] = -0.5; o[4] = -0.5; o[7] = -0.9; o[8] = -0.9;
@@ -46,7 +46,7 @@ function makeAnimator(root, rig, LEG, shadow) {
   const weights = new Float32Array(5);
   weights[0] = 1;
   const cur = new Float32Array(N);
-  let phase = 0, speedEst = 0, yawEst = 0, bank = 0, lx = 0, lz = 0, lyaw = 0, hasLast = false, punchT = -1;
+  let ly = 0, phase = 0, speedEst = 0, yawEst = 0, bank = 0, lx = 0, lz = 0, lyaw = 0, hasLast = false, punchT = -1;
 
   function overlayPunch(dt) {
     if (punchT < 0) return;
@@ -67,11 +67,11 @@ function makeAnimator(root, rig, LEG, shadow) {
   function setAnim(anim, t, dt) {
     const d = Math.max(dt, 0.001);
     if (hasLast && dt > 0) {
-      const v = Math.hypot(root.position.x - lx, root.position.z - lz) / d;
+      const S = root.scale.x || 1; const v = Math.hypot(root.position.x - lx, root.position.z - lz) / d / S; JV += ((root.position.y - ly) / d / S - JV) * (1 - Math.exp(-14 * d));
       if (v < 30) speedEst += (v - speedEst) * (1 - Math.exp(-10 * d));
       yawEst += (angleDiff(root.rotation.y, lyaw) / d - yawEst) * (1 - Math.exp(-8 * d));
     }
-    lx = root.position.x; lz = root.position.z; lyaw = root.rotation.y; hasLast = true;
+    lx = root.position.x; lz = root.position.z; ly = root.position.y; lyaw = root.rotation.y; hasLast = true;
 
     const k = 1 - Math.exp(-10 * d);
     for (let i = 0; i < 5; i++) weights[i] += ((i === anim ? 1 : 0) - weights[i]) * k;

@@ -51,7 +51,7 @@ export function beachDepthAt(x, z) {
 }
 
 export function waterDepthAt(x, z) {
-  return Math.max(lakeDepthAt(x, z), beachDepthAt(x, z));
+  return 0; // air lama dimatikan (GTA saja)
 }
 
 function waterMoveFactor(depth) {

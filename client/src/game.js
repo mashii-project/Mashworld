@@ -61,7 +61,7 @@ export class Game {
     this.controls = new Controls(this.renderer.domElement);
     this.ui = new UI();
     this.preview = new CharacterPreview(el('preview'));
-    this.minimap = new Minimap(el('minimap'));
+    this.minimap = new Minimap(el('minimap')); this.world.onGtaReady = (gs) => { try { this.minimap.renderGta(this.renderer, this.scene, this.world.gtaGroup, gs); } catch (e) { console.warn("minimap GTA gagal", e); } };
     this.net = new Multiplayer();
 
     this.clock = new THREE.Clock();

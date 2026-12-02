@@ -7,7 +7,7 @@ import { Game } from './game.js';
 // import { setupHeli } from './heli.js';
 // import { setupVehicleControls } from './vehicle-controls.js';
 import { installAnimeGuard } from './anime.js';
-// import { setupVrm } from './vrm.js';
+import { setupVrm } from './vrm.js';
 // import { setupWorld2 } from './world2.js';
 // import { setupForest } from './forest.js';
 

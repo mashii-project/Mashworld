@@ -329,7 +329,7 @@ export class World {
         gltf.scene.updateMatrixWorld(true);
         const ray = new THREE.Raycaster(new THREE.Vector3(MAP.SPAWN.x, 5000, MAP.SPAWN.z), new THREE.Vector3(0, -1, 0), 0, 10000);
         const hit = ray.intersectObject(gltf.scene, true)[0];
-        gltf.scene.position.y -= hit ? hit.point.y : box.min.y;
+        gltf.scene.position.y -= hit ? hit.point.y : box.min.y; if (this.onGtaReady) this.onGtaReady(gltf.scene);
       });
       const kenney = new THREE.Group();
       kenney.position.set(40, 0, 0);
