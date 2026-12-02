@@ -67,6 +67,7 @@ export class Game {
     this.clock = new THREE.Clock();
     this.time = 0;
     this.frameNo = 0;
+    this.inGta = false;
     this.mode = 'menu';
     this.paused = false;
     this.chatOpen = false;
@@ -513,6 +514,16 @@ export class Game {
       const p = this.player;
       const now = performance.now() / 1000;
       p.update(dt, this.controls, this.cam.yaw);
+      if (this.world.portal && !this.inGta) {
+        const dx = p.pos.x - this.world.portal.x;
+        const dz = p.pos.z - this.world.portal.z;
+        if (dx*dx + dz*dz < this.world.portal.r * this.world.portal.r) {
+          this.inGta = true;
+          this.world.enterGta();
+          this.player.pos.set(0, 0, 0);
+          this.player.char.group.position.copy(this.player.pos);
+        }
+      }
       if (this.time - this.lastSend >= NET.sendInterval) {
         const out = p.pred.takeOutbox();
         if (out.length) this.net.send('cmd', { e: p.pred.epoch, c: out });

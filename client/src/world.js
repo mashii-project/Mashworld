@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { toon } from './toon.js';
 import { DAY_LENGTH, WORLD } from '/shared/constants.js';
 import * as MAP from '/shared/map.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { addKenneyModels } from './kenney-models.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _c = new THREE.Color();
@@ -61,9 +62,12 @@ export class World {
     this.buildBuildings();
     this.buildNature();
     this.buildProps();
-addKenneyModels(this.group);
+// addKenneyModels(this.group); // dinonaktifkan sementara
     this.buildSigns();
     this.buildBeacon();
+    this.portal = { x: MAP.GARAGE.x, z: MAP.GARAGE.frontZ + 8, r: 3.5 };
+    this.gtaLoaded = false;
+    this.buildPortal();
     this.setFog(settings.fog);
   }
 
@@ -282,7 +286,51 @@ addKenneyModels(this.group);
     this.group.add(ring);
   }
 
+  buildPortal() {
+    const portal = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.2, 2.2, 6, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x8a5cff, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+    );
+    portal.position.set(MAP.GARAGE.x, 3, MAP.GARAGE.frontZ + 8);
+    this.group.add(portal);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(2.4, 2.8, 32),
+      new THREE.MeshBasicMaterial({ color: 0xc39bff, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(MAP.GARAGE.x, 0.15, MAP.GARAGE.frontZ + 8);
+    this.group.add(ring);
+  }
+
+  enterGta() {
+    if (this.gtaLoaded) return;
+    this.gtaLoaded = true;
+    this.group.visible = false;
+    if (!this.gtaGroup) {
+      this.gtaGroup = new THREE.Group();
+      this.scene.add(this.gtaGroup);
+      const loader = new GLTFLoader();
+      loader.load('/client/assets/models/gta-sa/map.glb', (gltf) => {
+        this.gtaGroup.add(gltf.scene);
+      });
+      const kenney = new THREE.Group();
+      kenney.position.set(60, 0, 0);
+      this.gtaGroup.add(kenney);
+      addKenneyModels(kenney);
+    }
+  }
+
   update(time, camPos) {
+    let coords = document.getElementById('kenney-coords');
+    if (!coords) {
+      coords = document.createElement('div');
+      coords.id = 'kenney-coords';
+      coords.style.cssText = 'position:fixed;top:8px;left:8px;z-index:9999;padding:5px 8px;background:#000b;color:#fff;font:13px monospace;pointer-events:none';
+      document.getElementById('hud').appendChild(coords);
+    }
+    const label = `Kamera  X: ${camPos.x.toFixed(0)}  Z: ${camPos.z.toFixed(0)}`;
+    if (coords.textContent !== label) coords.textContent = label;
     const t = (time / DAY_LENGTH + 0.22) % 1;
     const a = t * Math.PI * 2, e = Math.sin(a);
     const d = smooth(-0.08, 0.25, e);
