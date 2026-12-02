@@ -20,7 +20,7 @@ import { waterDepthAt } from '/shared/sim.js';
 const LS_PROFILE = 'aco.profile.v2';
 const LS_SETTINGS = 'aco.settings.v3';
 const LS_UUID = 'aco.uuid';
-const DEFAULT_SETTINGS = { sens: 1, invertY: false, quality: 'medium', fog: 1400, fps: false, minimap: true, help: true };
+const DEFAULT_SETTINGS = { sens: 1, invertY: false, quality: 'medium', fog: 4200, fps: false, minimap: true, help: true };
 const RATIO = { low: 0.75, medium: 1 };
 const ZOOMS = [144, 240, 352];
 
@@ -55,7 +55,7 @@ export class Game {
     this.applyQuality();
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.3, 3500);
+    this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.3, 8000);
     this.world = new World(this.scene, this.settings);
     this.cam = new ThirdPersonCamera(this.camera);
     this.controls = new Controls(this.renderer.domElement);
