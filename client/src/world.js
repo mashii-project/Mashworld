@@ -329,7 +329,27 @@ export class World {
         gltf.scene.updateMatrixWorld(true);
         const ray = new THREE.Raycaster(new THREE.Vector3(MAP.SPAWN.x, 5000, MAP.SPAWN.z), new THREE.Vector3(0, -1, 0), 0, 10000);
         const hit = ray.intersectObject(gltf.scene, true)[0];
-        gltf.scene.position.y -= hit ? hit.point.y : box.min.y; if (this.onGtaReady) this.onGtaReady(gltf.scene);
+        gltf.scene.position.y -= hit ? hit.point.y : box.min.y;
+        const loaderCity = new GLTFLoader();
+        loaderCity.load('/assets/models/city/map.glb', (gc) => {
+          const bc = new THREE.Box3().setFromObject(gc.scene);
+          const cc = bc.getCenter(new THREE.Vector3());
+          gc.scene.position.x -= cc.x;
+          gc.scene.position.z -= cc.z;
+          gc.scene.position.x += 2600;
+          gc.scene.updateMatrixWorld(true);
+          this.gtaGroup.add(gc.scene);
+        }, undefined, (e) => console.warn('city gagal dimuat', e));
+        const loader2 = new GLTFLoader();
+        loader2.load('/assets/models/city2/map.glb', (g2) => {
+          const b2 = new THREE.Box3().setFromObject(g2.scene);
+          const c2 = b2.getCenter(new THREE.Vector3());
+          g2.scene.position.x -= c2.x;
+          g2.scene.position.z -= c2.z;
+          g2.scene.position.x += 2400;
+          g2.scene.updateMatrixWorld(true);
+          this.gtaGroup.add(g2.scene);
+        }, undefined, (e) => console.warn('city2 gagal dimuat', e)); if (this.onGtaReady) this.onGtaReady(gltf.scene);
       });
       const kenney = new THREE.Group();
       kenney.position.set(40, 0, 0);
