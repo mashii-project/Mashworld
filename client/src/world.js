@@ -57,18 +57,19 @@ export class World {
     this.cTop = new THREE.Color(); this.cBot = new THREE.Color(); this.cTmp = new THREE.Color();
     this.buildSky();
     this.buildLights();
-    this.buildGround();
-    this.buildRoads();
-    this.buildBuildings();
-    this.buildNature();
-    this.buildProps();
-// addKenneyModels(this.group); // dinonaktifkan sementara
-    this.buildSigns();
-    this.buildBeacon();
-    this.portal = { x: MAP.GARAGE.x, z: MAP.GARAGE.frontZ + 8, r: 3.5 };
+    // Map lama dinonaktifkan
+    // this.buildGround();
+    // this.buildRoads();
+    // this.buildBuildings();
+    // this.buildNature();
+    // this.buildProps();
+    // this.buildSigns();
+    // this.buildBeacon();
+    this.portal = null;
     this.gtaLoaded = false;
-    this.buildPortal();
+    // this.buildPortal();
     this.setFog(settings.fog);
+    this.enterGta();
   }
 
   setFog(far) {
@@ -310,12 +311,20 @@ export class World {
     if (!this.gtaGroup) {
       this.gtaGroup = new THREE.Group();
       this.scene.add(this.gtaGroup);
+      const base = new THREE.Mesh(
+        new THREE.PlaneGeometry(400, 400),
+        new THREE.MeshLambertMaterial({ color: 0x2b2b31 })
+      );
+      base.rotation.x = -Math.PI / 2;
+      base.position.y = -0.05;
+      this.gtaGroup.add(base);
+      this.gtaGroup.visible = true;
       const loader = new GLTFLoader();
       loader.load('/client/assets/models/gta-sa/map.glb', (gltf) => {
         this.gtaGroup.add(gltf.scene);
       });
       const kenney = new THREE.Group();
-      kenney.position.set(60, 0, 0);
+      kenney.position.set(40, 0, 0);
       this.gtaGroup.add(kenney);
       addKenneyModels(kenney);
     }
@@ -355,6 +364,6 @@ export class World {
     this.lampMat.color.setHex(0x555555).lerp(this.cTmp.setHex(0xfff2c0), 1 - d);
     this.neonMat.color.setHex(0x444455).lerp(this.cTmp.setHex(0xff8fb1), 1 - d);
     this.starMat.opacity = Math.max(0, 1 - d * 1.6);
-    this.beacon.material.opacity = 0.2 + 0.1 * Math.sin(time * 2);
+    if (this.beacon) this.beacon.material.opacity = 0.2 + 0.1 * Math.sin(time * 2);
   }
 }
